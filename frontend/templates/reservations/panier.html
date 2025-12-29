@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Panier - AGCF Voyages{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-2">
+                <i class="bi bi-cart3 text-primary me-2"></i><span data-translate="Mon panier">Mon panier</span>
+            </h2>
+            <p class="text-muted">Vérifiez vos réservations avant de finaliser votre commande</p>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% for item in cart_items %}
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-train-front fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 fw-bold">{{ item.train.numero }}</h5>
+                                    <small class="text-muted">Train</small>
+                                </div>
+                            </div>
+                            <div class="ms-5">
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                                    <strong>{{ item.train.gare_depart.nom }}</strong> 
+                                    <i class="bi bi-arrow-right mx-2 text-muted"></i> 
+                                    <strong>{{ item.train.gare_arrivee.nom }}</strong>
+                                </p>
+                                <div class="row g-3 mb-2">
+                                    <div class="col-auto">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            <span data-translate="Date :">Date :</span> {{ item.date_voyage|date:"d/m/Y" }}
+                                        </small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            {{ item.train.heure_depart|time:"H:i" }} - {{ item.train.heure_arrivee|time:"H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <p class="mb-0">
+                                    <i class="bi bi-people-fill text-primary me-2"></i>
+                                    <strong>{{ item.nombre_places }}</strong> <span data-translate="place(s)">place(s)</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="mb-3">
+                                <h4 class="text-primary mb-0 fw-bold">{{ item.prix_total }} MAD</h4>
+                                {% if item.reduction_appliquee %}
+                                <small class="text-success">
+                                    <i class="bi bi-tag-fill me-1"></i>Réduction: -{{ item.reduction_appliquee }} MAD
+                                </small>
+                                {% endif %}
+                            </div>
+                            <form method="post" action="{% url 'reservations:panier' %}" style="display: inline;" data-no-loading="true">
+                                {% csrf_token %}
+                                <input type="hidden" name="index" value="{{ item.index }}">
+                                <button type="submit" name="supprimer" class="btn btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i><span data-translate="Retirer">Retirer</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-lg border-0 sticky-top" style="top: 100px;">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-calculator me-2"></i><span data-translate="Récapitulatif">Récapitulatif</span>
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                        <span class="text-muted" data-translate="Nombre de réservations :">Nombre de réservations :</span>
+                        <strong class="fs-5">{{ cart_items|length }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-6" data-translate="Total :">Total :</span>
+                        <strong class="text-primary fs-3 fw-bold">{{ total }} MAD</strong>
+                    </div>
+                    <form method="post" action="{% url 'reservations:panier' %}" class="mb-3" data-no-loading="true">
+                        {% csrf_token %}
+                        <button type="submit" name="finaliser" class="btn btn-primary btn-lg w-100 fw-semibold py-3">
+                            <i class="bi bi-credit-card me-2"></i><span data-translate="Finaliser la commande">Finaliser la commande</span>
+                        </button>
+                    </form>
+                    <a href="{% url 'reservations:home' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left me-2"></i><span data-translate="Continuer mes achats">Continuer mes achats</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 text-center py-5">
+                <div class="card-body">
+                    <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+                    <h3 class="mt-4 fw-bold" data-translate="Votre panier est vide">Votre panier est vide</h3>
+                    <p class="text-muted mb-4" data-translate="Ajoutez des réservations à votre panier pour continuer.">Ajoutez des réservations à votre panier pour continuer.</p>
+                    <a href="{% url 'reservations:home' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search me-2"></i><span data-translate="Rechercher un train">Rechercher un train</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Script de débogage pour vérifier les problèmes -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Vérifier l'authentification
+    console.log('=== DÉBOGAGE PANIER ===');
+    console.log('Page panier chargée');
+    
+    // Vérifier les formulaires
+    const forms = document.querySelectorAll('form');
+    console.log(`Nombre de formulaires trouvés: ${forms.length}`);
+    
+    forms.forEach((form, index) => {
+        console.log(`Formulaire ${index + 1}:`, {
+            method: form.method,
+            action: form.action,
+            hasCSRF: form.querySelector('input[name="csrfmiddlewaretoken"]') !== null,
+            submitButton: form.querySelector('button[type="submit"]')?.name
+        });
+        
+        // Ajouter un écouteur pour voir si la soumission est bloquée
+        form.addEventListener('submit', function(e) {
+            console.log(`Soumission du formulaire ${index + 1} déclenchée`);
+            console.log('Données du formulaire:', new FormData(form));
+        });
+    });
+    
+    // Vérifier les boutons
+    const buttons = document.querySelectorAll('button[type="submit"]');
+    console.log(`Nombre de boutons submit: ${buttons.length}`);
+    
+    buttons.forEach((btn, index) => {
+        btn.addEventListener('click', function(e) {
+            console.log(`Clic sur le bouton ${index + 1}:`, {
+                name: btn.name,
+                form: btn.form?.action,
+                disabled: btn.disabled
+            });
+        });
+    });
+    
+    console.log('=== FIN DÉBOGAGE ===');
+});
+</script>
+{% endblock %}
+

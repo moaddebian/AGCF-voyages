@@ -1,0 +1,545 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - AGCF Voyages{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4" data-translate="Voyagez en toute sérénité">Voyagez en toute sérénité</h1>
+                <p class="lead text-muted mb-4" data-translate="Réservez vos billets de train en quelques clics. Simple, rapide et sécurisé.">
+                    Réservez vos billets de train en quelques clics. Simple, rapide et sécurisé.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'reservations:offres_promotions' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                        <span data-translate="Découvrir nos offres">Découvrir nos offres</span>
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a href="#search" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                        <span data-translate="Rechercher un trajet">Rechercher un trajet</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-placeholder">
+                    <img src="{% static 'images/images1.jpg' %}" alt="Train moderne AGCF Voyages" class="hero-train-image" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-xl);">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section id="search" class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-lg search-card">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-4 text-center" data-translate="Rechercher votre voyage">Rechercher votre voyage</h3>
+                        <form method="post" class="needs-validation" novalidate>
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="gare_depart_search" class="form-label fw-semibold" data-translate="Gare de départ*">Gare de départ*</label>
+                                    <div class="position-relative gare-search-container">
+                                        <input type="text" id="gare_depart_search" class="form-control" placeholder="Rechercher une gare..." autocomplete="off">
+                                        <i class="bi bi-search position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); color: #6c757d; pointer-events: none;"></i>
+                                        <div id="gare_depart_dropdown" class="gare-dropdown" style="display: none;"></div>
+                                        {{ form.gare_depart }}
+                                    </div>
+                                    {% if form.gare_depart.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.gare_depart.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gare_arrivee_search" class="form-label fw-semibold" data-translate="Gare d'arrivée*">Gare d'arrivée*</label>
+                                    <div class="position-relative gare-search-container">
+                                        <input type="text" id="gare_arrivee_search" class="form-control" placeholder="Rechercher une gare..." autocomplete="off">
+                                        <i class="bi bi-search position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); color: #6c757d; pointer-events: none;"></i>
+                                        <div id="gare_arrivee_dropdown" class="gare-dropdown" style="display: none;"></div>
+                                        {{ form.gare_arrivee }}
+                                    </div>
+                                    {% if form.gare_arrivee.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.gare_arrivee.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="date_depart_hidden" class="form-label fw-semibold" data-translate="Date de départ*">Date de départ*</label>
+                                    <div class="position-relative">
+                                        <input type="text" id="date_depart_display" class="form-control date-display-input" readonly style="cursor: pointer; background-color: white;">
+                                        <input type="date" id="date_depart_hidden" name="date_depart" class="form-control" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; cursor: pointer;" value="{% if form.date_depart.value %}{{ form.date_depart.value|date:'Y-m-d' }}{% else %}{{ form.date_depart.initial|date:'Y-m-d' }}{% endif %}" required>
+                                    </div>
+                                    {% if form.date_depart.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date_depart.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.date_retour.id_for_label }}" class="form-label fw-semibold" data-translate="Date de retour">Date de retour</label>
+                                    {{ form.date_retour }}
+                                    {% if form.date_retour.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date_retour.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.nombre_voyageurs.id_for_label }}" class="form-label fw-semibold" data-translate="Voyageurs*">Voyageurs*</label>
+                                    {{ form.nombre_voyageurs }}
+                                    {% if form.nombre_voyageurs.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.nombre_voyageurs.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.classe_voyage.id_for_label }}" class="form-label fw-semibold" data-translate="Classe de voyage">Classe de voyage</label>
+                                    {{ form.classe_voyage }}
+                                    {% if form.classe_voyage.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.classe_voyage.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5">
+                                    <i class="bi bi-search me-2"></i>
+                                    <span data-translate="Rechercher">Rechercher</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Special Offers Section -->
+{% if offres %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-soft text-primary mb-3 px-4 py-3 rounded-pill" style="font-size: 1.1rem; font-weight: 600;">
+                <i class="bi bi-tag-fill me-2" style="font-size: 1.2rem;"></i> <span data-translate="Offres spéciales">Offres spéciales</span>
+            </span>
+            <h2 class="fw-bold mb-3" data-translate="Profitez de nos promotions exclusives">Profitez de nos promotions exclusives</h2>
+            <p class="text-muted" data-translate="Des réductions exceptionnelles pour vos prochains voyages">Des réductions exceptionnelles pour vos prochains voyages</p>
+        </div>
+
+        <div class="row g-4">
+            {% for offre in offres %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 offer-card" style="overflow: hidden;">
+                    <!-- Image de l'offre -->
+                    <div class="offer-image-container" style="height: 200px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                        {% if offre.image %}
+                            <img src="{{ offre.image.url }}" class="card-img-top" alt="{{ offre.titre }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <!-- Image par défaut basée sur le type d'offre -->
+                            <div class="d-flex flex-column align-items-center justify-content-center text-center p-4" style="width: 100%; height: 100%;">
+                                {% if "été" in offre.titre|lower or "summer" in offre.titre|lower %}
+                                    <i class="bi bi-sun-fill" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Été</p>
+                                {% elif "weekend" in offre.titre|lower or "week-end" in offre.titre|lower %}
+                                    <i class="bi bi-calendar-week" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Weekend</p>
+                                {% elif "première" in offre.titre|lower or "premiere" in offre.titre|lower or "1ère" in offre.titre|lower %}
+                                    <i class="bi bi-star-fill" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Première Classe</p>
+                                {% elif "famille" in offre.titre|lower or "family" in offre.titre|lower %}
+                                    <i class="bi bi-people-fill" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Famille</p>
+                                {% elif "jeune" in offre.titre|lower or "youth" in offre.titre|lower %}
+                                    <i class="bi bi-person-badge" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Jeune</p>
+                                {% elif "senior" in offre.titre|lower or "sénior" in offre.titre|lower %}
+                                    <i class="bi bi-person-heart" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Senior</p>
+                                {% else %}
+                                    <i class="bi bi-ticket-perforated" style="font-size: 3.5rem; color: var(--primary-color);"></i>
+                                    <p class="mt-3 text-primary fw-semibold">Offre Spéciale</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        <!-- Badge de réduction sur l'image -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-success rounded-pill px-3 py-2" style="font-size: 1rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                                -{{ offre.reduction_pourcentage }}%
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3" style="color: var(--dark-navy);">{{ offre.titre }}</h5>
+                        <p class="card-text text-muted mb-4" style="line-height: 1.6;">
+                            {{ offre.description|truncatewords:30 }}
+                        </p>
+                        <a href="{% url 'reservations:offres_promotions' %}" class="btn btn-primary rounded-pill w-100">
+                            <span data-translate="Voir plus">Voir plus</span>
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-soft text-primary mb-3 px-4 py-3 rounded-pill" style="font-size: 1.1rem; font-weight: 600;">
+                <i class="bi bi-info-circle-fill me-2" style="font-size: 1.2rem;"></i> <span data-translate="Informations importantes">Informations importantes</span>
+            </span>
+            <h2 class="fw-bold mb-3" data-translate="Pourquoi choisir AGCF Voyages ?">Pourquoi choisir AGCF Voyages ?</h2>
+            <p class="text-muted" data-translate="Une expérience de réservation simplifiée et sécurisée">Une expérience de réservation simplifiée et sécurisée</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3" data-translate="Paiement Sécurisé">Paiement Sécurisé</h5>
+                    <p class="text-muted mb-0" data-translate="Transactions protégées et sécurisées pour votre tranquillité d'esprit.">
+                        Transactions protégées et sécurisées pour votre tranquillité d'esprit.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3" data-translate="Horaires en Temps Réel">Horaires en Temps Réel</h5>
+                    <p class="text-muted mb-0" data-translate="Consultez les horaires actualisés et les retards en direct.">
+                        Consultez les horaires actualisés et les retards en direct.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3" data-translate="Support 24/7">Support 24/7</h5>
+                    <p class="text-muted mb-0" data-translate="Notre équipe est disponible pour vous aider à tout moment.">
+                        Notre équipe est disponible pour vous aider à tout moment.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Partners Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-soft text-primary mb-3 px-4 py-3 rounded-pill" style="font-size: 1.1rem; font-weight: 600;">
+                <i class="bi bi-building me-2" style="font-size: 1.2rem;"></i> <span data-translate="Nos Partenaires">Nos Partenaires</span>
+            </span>
+            <h2 class="fw-bold mb-3" data-translate="Ils nous font confiance">Ils nous font confiance</h2>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="partner-card">
+                    <i class="bi bi-train-front-fill"></i>
+                    <span>CTM</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="partner-card">
+                    <i class="bi bi-train-front-fill"></i>
+                    <span>TGV</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="partner-card">
+                    <i class="bi bi-train-front-fill"></i>
+                    <span>SNCF</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="partner-card">
+                    <i class="bi bi-train-front-fill"></i>
+                    <span>AFRItrain</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Payment Methods Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-soft text-primary mb-3 px-4 py-3 rounded-pill" style="font-size: 1.1rem; font-weight: 600;">
+                <i class="bi bi-credit-card me-2" style="font-size: 1.2rem;"></i> <span data-translate="Méthodes de Paiement Sécurisées">Méthodes de Paiement Sécurisées</span>
+            </span>
+            <h2 class="fw-bold mb-3" data-translate="Payez en toute sécurité">Payez en toute sécurité</h2>
+        </div>
+
+        <div class="payment-methods">
+            <div class="payment-icon"><i class="bi bi-credit-card-fill"></i></div>
+            <div class="payment-icon"><i class="bi bi-paypal"></i></div>
+            <div class="payment-icon"><i class="bi bi-apple"></i></div>
+            <div class="payment-icon"><i class="bi bi-google"></i></div>
+            <div class="payment-icon"><i class="bi bi-shield-check"></i></div>
+        </div>
+
+        <p class="text-center text-muted mt-4">
+            <i class="bi bi-lock-fill me-2"></i>
+            <span data-translate="Tous les paiements sont sécurisés et cryptés">Tous les paiements sont sécurisés et cryptés</span>
+        </p>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInputHidden = document.getElementById('date_depart_hidden');
+    const dateDisplay = document.getElementById('date_depart_display');
+    
+    // Format de date en français
+    const joursSemaine = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+    const mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    
+    function formaterDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString + 'T00:00:00');
+        const jourSemaine = joursSemaine[date.getDay()];
+        const jour = date.getDate();
+        const moisAbrege = mois[date.getMonth()];
+        const annee = date.getFullYear();
+        return `${jourSemaine} ${jour} ${moisAbrege} ${annee}`;
+    }
+    
+    // Initialiser l'affichage avec la date actuelle ou la valeur du formulaire
+    if (dateInputHidden && dateDisplay) {
+        const dateValue = dateInputHidden.value || new Date().toISOString().split('T')[0];
+        dateInputHidden.value = dateValue;
+        dateDisplay.value = formaterDate(dateValue);
+        
+        // Définir la date minimale (aujourd'hui)
+        const today = new Date().toISOString().split('T')[0];
+        dateInputHidden.setAttribute('min', today);
+        
+        // Quand on clique sur le champ d'affichage, ouvrir le date picker
+        dateDisplay.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (dateInputHidden.showPicker) {
+                dateInputHidden.showPicker();
+            } else {
+                dateInputHidden.focus();
+                dateInputHidden.click();
+            }
+        });
+        
+        // Permettre aussi le clic direct sur le champ caché
+        dateInputHidden.addEventListener('click', function() {
+            if (this.showPicker) {
+                this.showPicker();
+            }
+        });
+        
+        // Mettre à jour l'affichage quand la date change
+        dateInputHidden.addEventListener('change', function() {
+            dateDisplay.value = formaterDate(this.value);
+        });
+        
+        // Synchroniser avec le formulaire Django
+        dateInputHidden.addEventListener('input', function() {
+            dateDisplay.value = formaterDate(this.value);
+        });
+    }
+    
+    // Fonction pour initialiser la recherche de gares
+    function initGareSearch(searchInputId, dropdownId, selectId) {
+        const searchInput = document.getElementById(searchInputId);
+        const dropdown = document.getElementById(dropdownId);
+        const select = document.getElementById(selectId);
+        
+        if (!searchInput || !dropdown || !select) return;
+        
+        // Cacher le select original
+        select.style.display = 'none';
+        
+        // Récupérer toutes les options du select
+        const options = Array.from(select.querySelectorAll('option')).map(opt => ({
+            value: opt.value,
+            text: opt.textContent.trim()
+        })).filter(opt => opt.value !== ''); // Exclure l'option vide
+        
+        // Fonction pour filtrer et afficher les résultats
+        function showResults(searchTerm) {
+            dropdown.innerHTML = '';
+            
+            if (searchTerm.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            
+            const filtered = options.filter(opt => 
+                opt.text.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            if (filtered.length === 0) {
+                dropdown.innerHTML = '<div class="gare-dropdown-item text-muted">Aucune gare trouvée</div>';
+                dropdown.style.display = 'block';
+                return;
+            }
+            
+            filtered.slice(0, 10).forEach(opt => {
+                const item = document.createElement('div');
+                item.className = 'gare-dropdown-item';
+                item.textContent = opt.text;
+                item.addEventListener('click', function() {
+                    select.value = opt.value;
+                    searchInput.value = opt.text;
+                    dropdown.style.display = 'none';
+                    // Déclencher l'événement change pour le formulaire
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                dropdown.appendChild(item);
+            });
+            
+            dropdown.style.display = 'block';
+        }
+        
+        // Écouter les changements dans le champ de recherche
+        searchInput.addEventListener('input', function() {
+            showResults(this.value);
+        });
+        
+        // Fermer le dropdown quand on clique ailleurs
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+        
+        // Ouvrir le dropdown au focus
+        searchInput.addEventListener('focus', function() {
+            if (this.value.length > 0) {
+                showResults(this.value);
+            }
+        });
+        
+        // Mettre à jour le champ de recherche quand le select change
+        select.addEventListener('change', function() {
+            if (this.value) {
+                const selectedOption = options.find(opt => opt.value === this.value);
+                if (selectedOption) {
+                    searchInput.value = selectedOption.text;
+                }
+            }
+        });
+        
+        // Initialiser avec la valeur sélectionnée
+        if (select.value) {
+            const selectedOption = options.find(opt => opt.value === select.value);
+            if (selectedOption) {
+                searchInput.value = selectedOption.text;
+            }
+        }
+    }
+    
+    // Initialiser les deux champs de recherche
+    initGareSearch('gare_depart_search', 'gare_depart_dropdown', 'id_gare_depart');
+    initGareSearch('gare_arrivee_search', 'gare_arrivee_dropdown', 'id_gare_arrivee');
+});
+</script>
+
+<style>
+.offer-card {
+    transition: var(--transition-base);
+    border-radius: var(--radius-xl);
+}
+
+.offer-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl) !important;
+}
+
+.offer-image-container {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.offer-image-container img {
+    transition: transform 0.3s ease;
+}
+
+.offer-card:hover .offer-image-container img {
+    transform: scale(1.05);
+}
+
+/* Styles pour la recherche de gares */
+.gare-search-container {
+    position: relative;
+}
+
+.gare-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius-lg);
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: var(--shadow-lg);
+    margin-top: 4px;
+}
+
+.gare-dropdown-item {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.gare-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.gare-dropdown-item:hover {
+    background-color: var(--light-gray);
+}
+
+.gare-dropdown-item.text-muted {
+    cursor: default;
+    font-style: italic;
+}
+
+#id_gare_depart,
+#id_gare_arrivee {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    width: 0;
+}
+</style>
+
+{% endblock %}

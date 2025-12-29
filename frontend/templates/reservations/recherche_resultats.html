@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Résultats de recherche - AGCF Voyages{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-funnel"></i> <span data-translate="Filtres">Filtres</span></h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <div class="mb-3">
+                            <label for="id_classe" class="form-label" data-translate="Classe">Classe</label>
+                            {{ filtre_form.classe }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_prix_max" class="form-label" data-translate="Prix maximum">Prix maximum</label>
+                            {{ filtre_form.prix_max }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_tri" class="form-label" data-translate="Trier par">Trier par</label>
+                            {{ filtre_form.tri }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                            <i class="bi bi-search"></i> <span data-translate="Filtrer">Filtrer</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> <span data-translate="Critères de recherche">Critères de recherche</span></h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-4">
+                            <label class="form-label"><strong data-translate="Gare de départ">Gare de départ</strong></label>
+                            <input type="text" class="form-control" value="{{ gare_depart.nom }} ({{ gare_depart.ville }})" disabled>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label"><strong data-translate="Gare d'arrivée">Gare d'arrivée</strong></label>
+                            <input type="text" class="form-control" value="{{ gare_arrivee.nom }} ({{ gare_arrivee.ville }})" disabled>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_depart" class="form-label"><strong data-translate="Date de départ*">Date de départ*</strong></label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="date_depart" 
+                                   name="date_depart" 
+                                   value="{{ date_depart|date:'Y-m-d' }}"
+                                   min="{{ date_aujourdhui|date:'Y-m-d' }}"
+                                   required>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="heure_depart" class="form-label"><strong data-translate="Heure (optionnel)">Heure (optionnel)</strong></label>
+                            <input type="time" 
+                                   class="form-control" 
+                                   id="heure_depart" 
+                                   name="heure_depart" 
+                                   value="{% if heure_depart_str %}{{ heure_depart_str }}{% endif %}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-arrow-clockwise"></i> <span data-translate="Modifier et rechercher">Modifier et rechercher</span>
+                            </button>
+                            <a href="{% url 'reservations:home' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> <span data-translate="Nouvelle recherche">Nouvelle recherche</span>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>
+                    <i class="bi bi-train-front"></i> <span data-translate="Trains disponibles">Trains disponibles</span>
+                </h3>
+                <div class="text-end">
+                    <p class="text-muted mb-1">
+                        {{ gare_depart.ville }} → {{ gare_arrivee.ville }} 
+                        - {{ date_depart|date:"d/m/Y" }}
+                        {% if heure_depart %}
+                        à {{ heure_depart|time:"H:i" }}
+                        {% endif %}
+                    </p>
+                    <div>
+                        <span class="text-muted small me-2" data-translate="Classe:">Classe:</span>
+                        {% if classe_voyage == "1" %}
+                            <span class="badge bg-primary">1ère classe</span>
+                        {% elif classe_voyage == "lit" %}
+                            <span class="badge bg-primary">Lit</span>
+                        {% else %}
+                            <span class="badge bg-primary">2ème classe</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if trains %}
+                {% for train_data in trains_with_prices %}
+                    {% with train_data.train as train %}
+                    {% with train_data.prix_classe as prix_classe %}
+                    {% with train_data.arrets_intermediaires as arrets_intermediaires %}
+                <div class="card mb-4 shadow-sm" style="border-radius: var(--radius-xl); overflow: hidden; border: 3px solid #1e3a8a !important;">
+                    <div class="card-body p-4">
+                        <!-- Header avec départ, durée, arrivée -->
+                        <div class="row align-items-center mb-4">
+                            <div class="col-4">
+                                <p class="text-muted mb-1 small" data-translate="Départ">Départ</p>
+                                <h4 class="text-primary fw-bold mb-0">{{ train.heure_depart|time:"H:i" }}</h4>
+                                <p class="text-muted mb-0 small">{{ train.gare_depart.ville|upper }}</p>
+                            </div>
+                            <div class="col-4 text-center position-relative" style="height: 60px;">
+                                <div class="position-absolute w-100" style="height: 2px; background: #dc3545; top: 50%; transform: translateY(-50%); z-index: 1;"></div>
+                                <div class="position-relative bg-white px-3" style="z-index: 2; display: inline-block;">
+                                    <p class="text-primary fw-bold mb-0">{{ train.duree_formatee }}</p>
+                                    <p class="text-muted small mb-0">
+                                        {% if arrets_intermediaires %}
+                                            <span data-translate="Avec correspondance">Avec correspondance</span>
+                                        {% else %}
+                                            <span data-translate="Direct">Direct</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-4 text-end">
+                                <p class="text-muted mb-1 small" data-translate="Arrivée">Arrivée</p>
+                                <h4 class="text-primary fw-bold mb-0">{{ train.heure_arrivee|time:"H:i" }}</h4>
+                                <p class="text-muted mb-0 small">{{ train.gare_arrivee.ville|upper }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Ligne verticale avec détails du train -->
+                        <div class="row position-relative mb-4">
+                            <div class="col-12">
+                                <div class="d-flex align-items-start position-relative" style="min-height: 140px;">
+                                    <!-- Ligne verticale -->
+                                    <div class="position-absolute" style="left: 30px; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--primary-color), var(--primary-light));"></div>
+                                    
+                                    <!-- Point de départ -->
+                                    <div class="d-flex align-items-start" style="position: relative; z-index: 2; width: 200px;">
+                                        <div class="bg-primary rounded-circle" style="width: 16px; height: 16px; margin-top: 2px; margin-left: 23px; border: 3px solid white; box-shadow: 0 0 0 2px var(--primary-color);"></div>
+                                        <div class="ms-3">
+                                            <p class="text-primary fw-bold mb-0">{{ train.heure_depart|time:"H:i" }}</p>
+                                            <p class="text-dark fw-semibold mb-0">Gare {{ train.gare_depart.ville|upper }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Infos du train au milieu -->
+                                    <div class="position-absolute" style="left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; background: white; padding: 8px 15px; border-radius: var(--radius-lg);">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-train-front text-primary" style="font-size: 1.5rem;"></i>
+                                            <div class="ms-2">
+                                                <p class="text-dark fw-semibold mb-0">{{ train.numero }}</p>
+                                                <p class="text-muted small mb-0">{{ train.get_classe_display }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Gares intermédiaires si présentes -->
+                                    {% if arrets_intermediaires %}
+                                    <div class="position-absolute" style="left: 30px; top: 25%; width: 3px; height: 50%; background: linear-gradient(to bottom, var(--primary-light), var(--primary-color));"></div>
+                                    <div class="position-absolute" style="left: 60px; top: 25%; width: calc(50% - 60px);">
+                                        {% for arret in arrets_intermediaires %}
+                                        <div class="mb-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-warning rounded-circle" style="width: 12px; height: 12px; border: 2px solid white; box-shadow: 0 0 0 2px var(--primary-color);"></div>
+                                                <div class="ms-2">
+                                                    {% if arret.heure_passage %}
+                                                    <p class="text-primary fw-bold mb-0 small">{{ arret.heure_passage|time:"H:i" }}</p>
+                                                    {% endif %}
+                                                    <p class="text-dark fw-semibold mb-0 small">Gare {{ arret.gare.ville|upper }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Point d'arrivée -->
+                                    <div class="d-flex align-items-start ms-auto" style="position: relative; z-index: 2; width: 200px;">
+                                        <div class="me-3 text-end">
+                                            <p class="text-primary fw-bold mb-0">{{ train.heure_arrivee|time:"H:i" }}</p>
+                                            <p class="text-dark fw-semibold mb-0">Gare {{ train.gare_arrivee.ville|upper }}</p>
+                                        </div>
+                                        <div class="bg-success rounded-circle" style="width: 16px; height: 16px; margin-top: 2px; border: 3px solid white; box-shadow: 0 0 0 2px var(--success-color);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Résumé et bouton de réservation -->
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center p-3 rounded" style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);">
+                                    <div class="flex-grow-1">
+                                        <p class="text-primary fw-semibold mb-0">
+                                            {{ nombre_voyageurs }} <span data-translate="Passager(s)">Passager(s)</span>
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <p class="text-muted small mb-0" data-translate="à partir de">à partir de</p>
+                                        <h3 class="text-danger fw-bold mb-0">
+                                            {% if classe_voyage == "1" %}
+                                                {{ prix_classe|floatformat:0 }} DH
+                                            {% elif classe_voyage == "lit" %}
+                                                {{ prix_classe|floatformat:0 }} DH
+                                            {% else %}
+                                                {{ train.prix_base|floatformat:0 }} DH
+                                            {% endif %}
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center mt-3 mt-md-0">
+                                {% if user.is_authenticated %}
+                                <a href="{% url 'reservations:reserver_train' train.id %}?date={{ date_depart|date:'Y-m-d' }}{% if heure_depart_str %}&heure={{ heure_depart_str }}{% endif %}&classe={{ classe_voyage }}" 
+                                   class="btn btn-primary btn-lg w-100 rounded-pill" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); border: none;">
+                                    <span data-translate="Réserver">Réserver</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg w-100 rounded-pill">
+                                    <i class="bi bi-box-arrow-in-right"></i> <span data-translate="Se connecter pour réserver">Se connecter pour réserver</span>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    {% endwith %}
+                    {% endwith %}
+                    {% endwith %}
+                {% endfor %}
+
+                <!-- Pagination -->
+                {% if trains.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if trains.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ trains.previous_page_number }}{% if request.GET.classe %}&classe={{ request.GET.classe }}{% endif %}{% if request.GET.prix_max %}&prix_max={{ request.GET.prix_max }}{% endif %}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}"><span data-translate="Précédent">Précédent</span></a>
+                        </li>
+                        {% endif %}
+                        {% for num in trains.paginator.page_range %}
+                        <li class="page-item {% if trains.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.classe %}&classe={{ request.GET.classe }}{% endif %}{% if request.GET.prix_max %}&prix_max={{ request.GET.prix_max }}{% endif %}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endfor %}
+                        {% if trains.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ trains.next_page_number }}{% if request.GET.classe %}&classe={{ request.GET.classe }}{% endif %}{% if request.GET.prix_max %}&prix_max={{ request.GET.prix_max }}{% endif %}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}"><span data-translate="Suivant">Suivant</span></a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> <span data-translate="Aucun train disponible pour cette recherche.">Aucun train disponible pour cette recherche.</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
